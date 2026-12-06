@@ -63,7 +63,7 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="#" class="nav-link">
+              <a href="<?= base_url('c_shop/Sewa_C/admin_index') ?>" class="nav-link">
                 <i class="far fa-circle nav-icon"></i>
                 <p>Data Sewa</p>
               </a>

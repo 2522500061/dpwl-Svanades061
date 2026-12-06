@@ -1,4 +1,4 @@
-  <!-- Navbar Start -->
+<!-- Navbar Start -->
     <div class="container-fluid mb-0">
         <div class="row border-top px-xl-5">
            
@@ -27,6 +27,7 @@
                                 <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Pages</a>
                                 <div class="dropdown-menu rounded-0 m-0">
                                     <a href="cart.html" class="dropdown-item">Shopping Cart</a>
+                                    <a href="<?= base_url('c_shop/Bayar_C/DaftarPembayaran') ?>" class="dropdown-item">Pembayaran</a>
                                     <a href="checkout.html" class="dropdown-item">Checkout</a>
                                 </div>
                             </div>
@@ -40,7 +41,6 @@
     <!-- Navbar End -->
          <!-- Back to Top -->
     <a href="#" class="btn btn-primary back-to-top"><i class="fa fa-angle-double-up"></i></a>
-
 
     <!-- JavaScript Libraries -->
     <script src="<?= base_url()?>assets/lib/easing/jquery-3.4.1.min.js"></script>

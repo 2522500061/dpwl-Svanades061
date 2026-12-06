@@ -219,4 +219,54 @@ class Sewa_M extends Model
         $tampil->close();
         return $hasil;
     }
+
+    // ================= TAMBAHAN BUAT ADMIN - DATA SEWA - PERSIS PUNYA DOSEN - UDAH DIBENERIN =================
+    public function data_sewa_admin()
+    {
+        $sql = "SELECT sewa.kode_sewa, sewa.tgl_mulai, sewa.tgl_selesai, sewa.wkt_ambil, sewa.status_sewa, sewa.user_plg,
+                penyewa.nm_lngkp061 AS nama_penyewa,
+                mobil.no_plat, mobil.nm_mobil,
+                (pilih.hrg_sewa * pilih.n_hari) AS total_sewa
+                FROM sewa
+                INNER JOIN penyewa ON penyewa.user_plg061 = sewa.user_plg
+                INNER JOIN pilih ON pilih.kode_sewa = sewa.kode_sewa
+                INNER JOIN mobil ON mobil.no_plat = pilih.no_plat
+                WHERE sewa.status_sewa IN ('Diajukan', 'Verifikasi')
+                ORDER BY sewa.kode_sewa DESC";
+        $hasil = $this->db->query($sql);
+        $data = [];
+        while ($row = $hasil->fetch_assoc()) {
+            $kode = $row['kode_sewa'];
+            if (!isset($data[$kode])) {
+                $data[$kode] = $row;
+                $data[$kode]['list_mobil'] = $row['no_plat'] . ' - ' . $row['nm_mobil'];
+            } else {
+                $data[$kode]['list_mobil'] .= '<br>' . $row['no_plat'] . ' - ' . $row['nm_mobil'];
+                $data[$kode]['total_sewa'] += $row['total_sewa'];
+            }
+        }
+        return array_values($data);
+    }
+
+    // KLIK TOMBOL HIJAU VERIFIKASI - ADMIN
+    public function verifikasi_sewa($kode_sewa)
+    {
+        $sql = "UPDATE sewa SET status_sewa = 'Verifikasi' WHERE kode_sewa = ?";
+        $tampil = $this->db->prepare($sql);
+        $tampil->bind_param("s", $kode_sewa);
+        $hasil = $tampil->execute();
+        $tampil->close();
+        return $hasil;
+    }
+
+    // KLIK TOMBOL MERAH BATAL VERIFIKASI - ADMIN
+    public function batal_verifikasi($kode_sewa)
+    {
+        $sql = "UPDATE sewa SET status_sewa = 'Diajukan' WHERE kode_sewa = ?";
+        $tampil = $this->db->prepare($sql);
+        $tampil->bind_param("s", $kode_sewa);
+        $hasil = $tampil->execute();
+        $tampil->close();
+        return $hasil;
+    }
 }

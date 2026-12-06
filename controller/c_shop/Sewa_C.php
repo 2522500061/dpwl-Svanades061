@@ -231,4 +231,42 @@ class Sewa_C extends Controller
         $this->load->view('v_master_shop/detail_mobil_view', $dt);
         $this->load->view('layoutshop/footershop');
     }
+
+    // ================= ADMIN - DATA SEWA - UDAH DISAMAIN KAYAK Mobil_C =================
+    // Panggilnya: c_shop/Sewa_C/admin_index
+    public function admin_index()
+    {
+        $sewa = $this->load->model('m_shop/Sewa_M');
+        $dt['sewa'] = $sewa->data_sewa_admin();
+
+        $email = $this->session->userdata('emailuser');
+        $info['nm_user'] = $email ? explode('@', $email)[0] : 'Admin 061';
+
+        $this->load->view('layout/header');
+        $this->load->view('layout/sidebar', $info);
+        $this->load->view('v_master/sewa_view', $dt);
+        $this->load->view('layout/footer');
+    }
+
+    // KLIK TOMBOL HIJAU VERIFIKASI - ADMIN
+    public function verifikasi($kode_sewa)
+    {
+        $sewa = $this->load->model('m_shop/Sewa_M');
+        $sewa->verifikasi_sewa($kode_sewa);
+        echo "<script>
+            alert('Transaksi berhasil diverifikasi!');
+            window.location.href = '" . base_url('c_shop/Sewa_C/admin_index') . "';
+        </script>";
+    }
+
+    // KLIK TOMBOL MERAH BATAL VERIFIKASI - ADMIN
+    public function batal_verifikasi($kode_sewa)
+    {
+        $sewa = $this->load->model('m_shop/Sewa_M');
+        $sewa->batal_verifikasi($kode_sewa);
+        echo "<script>
+            alert('Verifikasi berhasil dibatalkan!');
+            window.location.href = '" . base_url('c_shop/Sewa_C/admin_index') . "';
+        </script>";
+    }
 }
