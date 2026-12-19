@@ -1,4 +1,3 @@
-<!-- Isi doang, sidebar + header pake punya template -->
 <div class="content-wrapper">
   <section class="content-header">
     <h1>DATA SEWA</h1>

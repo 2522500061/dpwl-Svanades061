@@ -38,19 +38,32 @@
                             Selesai: <?= $s['tgl_selesai'] ?>
                         </td>
                         <td><?= $s['wkt_ambil'] ?></td>
-                        <td><?= $s['nm_mobil'] ?> (<?= $s['no_plat'] ?>)</td>
+                        <!-- INI YANG DIGANTI 1 - BIAR MOBILNYA 2 BARIS, KAYAK DOSEN -->
+                        <td style="text-align:left"><?= $s['list_mobil'] ?? ($s['no_plat'] . ' - ' . $s['nm_mobil']) ?></td>
                         <td>
                             <span class="badge badge-success"><?= $s['status_sewa'] ?></span>
                         </td>
                         <td>
+                            <!-- ===== INI YANG DIGANTI 2 - AKSI JADI 2 TOMBOL, KAYAK DOSEN ===== -->
                             <?php if($s['status_sewa'] == 'Verifikasi'): ?>
-                                <a href="<?= base_url('c_shop/Bayar_C/pembayaran/'.$s['kode_sewa']) ?>" class="btn btn-success btn-sm">Pembayaran</a>
+                                <a href="<?= base_url('c_shop/Bayar_C/pembayaran/'.$s['kode_sewa']) ?>" class="btn btn-dark btn-sm btn-block mb-1">Pembayaran</a>
+                                <button class="btn btn-danger btn-sm btn-block" disabled>Pelunasan</button>
+                            <?php elseif($s['status_sewa'] == 'DP'): ?>
+                                <button class="btn btn-dark btn-sm btn-block mb-1" disabled>🔒 Pembayaran</button>
+                                <a href="<?= base_url('c_shop/Bayar_C/pelunasan/'.$s['kode_sewa']) ?>" class="btn btn-danger btn-sm btn-block">Pelunasan</a>
+                            <?php elseif($s['status_sewa'] == 'Lunas'): ?>
+                                <button class="btn btn-dark btn-sm btn-block mb-1" disabled>🔒 Pembayaran</button>
+                                <button class="btn btn-danger btn-sm btn-block" disabled>Pelunasan</button>
                             <?php else: ?>
                                 <button class="btn btn-secondary btn-sm" disabled>Menunggu Verifikasi</button>
                             <?php endif; ?>
+                            <!-- ===== SAMPAI SINI ===== -->
                         </td>
                     </tr>
                     <?php endforeach; ?>
+                    <?php if(empty($dtsewa)): ?>
+                    <tr><td colspan="7">Belum ada riwayat penyewaan</td></tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>

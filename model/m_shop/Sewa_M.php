@@ -220,7 +220,7 @@ class Sewa_M extends Model
         return $hasil;
     }
 
-    // ================= TAMBAHAN BUAT ADMIN - DATA SEWA - PERSIS PUNYA DOSEN - UDAH DIBENERIN =================
+    // ================= DATA SEWA ADMIN - UDAH DIBENERIN, BIAR NGGAK HILANG LAGI =================
     public function data_sewa_admin()
     {
         $sql = "SELECT sewa.kode_sewa, sewa.tgl_mulai, sewa.tgl_selesai, sewa.wkt_ambil, sewa.status_sewa, sewa.user_plg,
@@ -231,7 +231,7 @@ class Sewa_M extends Model
                 INNER JOIN penyewa ON penyewa.user_plg061 = sewa.user_plg
                 INNER JOIN pilih ON pilih.kode_sewa = sewa.kode_sewa
                 INNER JOIN mobil ON mobil.no_plat = pilih.no_plat
-                WHERE sewa.status_sewa IN ('Diajukan', 'Verifikasi')
+                WHERE sewa.status_sewa IN ('Diajukan', 'Verifikasi', 'DP', 'Lunas')
                 ORDER BY sewa.kode_sewa DESC";
         $hasil = $this->db->query($sql);
         $data = [];
@@ -268,5 +268,34 @@ class Sewa_M extends Model
         $hasil = $tampil->execute();
         $tampil->close();
         return $hasil;
+    }
+
+    // ===== DATA BAYAR - UDAH SESUAI FOTO DOSEN, DITAMBAH no_hp =====
+    public function dataBayar()
+    {
+        $sql = "SELECT bayar.kode_bayar, bayar.tgl_wkt_byr, bayar.ft_byr, bayar.mtode_byr, bayar.jns_byr, bayar.nominal, bayar.sttus_byr, bayar.tgl_wkt_ver, bayar.kode_sewa,
+                sewa.tgl_mulai, sewa.tgl_selesai, sewa.wkt_ambil, sewa.status_sewa,
+                mobil.nm_mobil, mobil.no_plat,
+                penyewa.nm_lngkp061 AS nama_penyewa, penyewa.no_hp061 AS no_hp
+                FROM bayar
+                JOIN sewa ON sewa.kode_sewa = bayar.kode_sewa
+                JOIN pilih ON pilih.kode_sewa = sewa.kode_sewa
+                JOIN mobil ON mobil.no_plat = pilih.no_plat
+                JOIN penyewa ON penyewa.user_plg061 = sewa.user_plg
+                ORDER BY bayar.tgl_wkt_byr DESC";
+        $hasil = $this->db->query($sql);
+        if (!$hasil) {
+            die("Error dataBayar: " . $this->db->error);
+        }
+        return $hasil->fetch_all(MYSQLI_ASSOC);
+    }
+    // ===== SAMPAI SINI =====
+
+    // BUAT UPDATE STATUS SEWA JADI DP / LUNAS HABIS BAYAR
+    public function updateStatusSewa($kode_sewa, $status)
+    {
+        $sql = $this->db->prepare("UPDATE sewa SET status_sewa = ? WHERE kode_sewa = ?");
+        $sql->bind_param("ss", $status, $kode_sewa);
+        return $sql->execute();
     }
 }

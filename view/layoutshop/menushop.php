@@ -26,9 +26,9 @@
                             <div class="nav-item dropdown">
                                 <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Pages</a>
                                 <div class="dropdown-menu rounded-0 m-0">
-                                    <a href="cart.html" class="dropdown-item">Shopping Cart</a>
+                                    <a href="<?= base_url('c_shop/Cart_C/index') ?>" class="dropdown-item">Shopping Cart</a>
                                     <a href="<?= base_url('c_shop/Bayar_C/DaftarPembayaran') ?>" class="dropdown-item">Pembayaran</a>
-                                    <a href="checkout.html" class="dropdown-item">Checkout</a>
+                                    <a href="<?= base_url('c_shop/Checkout_C/index') ?>" class="dropdown-item">Checkout</a>
                                 </div>
                             </div>
                             <a href="contact.html" class="nav-item nav-link">Contact</a>

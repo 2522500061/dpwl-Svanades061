@@ -68,12 +68,14 @@
                 <p>Data Sewa</p>
               </a>
             </li>
+            <!-- ===== INI YANG DITAMBAHIN, SESUAI SLIDE ===== -->
             <li class="nav-item">
-              <a href="#" class="nav-link">
+              <a href="<?= base_url('c_shop/Sewa_C/data_bayar') ?>" class="nav-link">
                 <i class="far fa-circle nav-icon"></i>
                 <p>Data Pembayaran</p>
               </a>
             </li>
+            <!-- ===== SAMPAI SINI ===== -->
             <li class="nav-item">
               <a href="#" class="nav-link">
                 <i class="far fa-circle nav-icon"></i>

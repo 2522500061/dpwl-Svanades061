@@ -269,4 +269,18 @@ class Sewa_C extends Controller
             window.location.href = '" . base_url('c_shop/Sewa_C/admin_index') . "';
         </script>";
     }
+
+    // ===== INI YANG BARU, SESUAI SLIDE - ADMIN DATA PEMBAYARAN =====
+    // Panggilnya: c_shop/Sewa_C/data_bayar - dari sidebar Admin
+    public function data_bayar()
+    {
+        $info['nm_user'] = explode('@', $this->session->userdata('emailuser'))[0];
+        $model = $this->load->model('m_shop/Sewa_M');
+        $dt['dtbayar'] = $model->dataBayar();
+        $this->load->view('layout/header');
+        $this->load->view('layout/sidebar', $info);
+        $this->load->view('v_master/databayar_view', $dt);
+        $this->load->view('layout/footer');
+    }
+    // ===== SAMPAI SINI =====
 }
