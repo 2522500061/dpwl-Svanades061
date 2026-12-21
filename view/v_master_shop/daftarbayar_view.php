@@ -53,7 +53,9 @@
                                 <a href="<?= base_url('c_shop/Bayar_C/pelunasan/'.$s['kode_sewa']) ?>" class="btn btn-danger btn-sm btn-block">Pelunasan</a>
                             <?php elseif($s['status_sewa'] == 'Lunas'): ?>
                                 <button class="btn btn-dark btn-sm btn-block mb-1" disabled>🔒 Pembayaran</button>
-                                <button class="btn btn-danger btn-sm btn-block" disabled>Pelunasan</button>
+                                <button class="btn btn-danger btn-sm btn-block mb-1" disabled>Pelunasan</button>
+                                <!-- INI YANG BARU KAK - PAS UDAH Lunas, MUNCUL CETAK KWITANSI KAYAK DOSEN -->
+                                <a href="<?= base_url('c_shop/Bayar_C/cetak_kwitansi_sewa/'.$s['kode_sewa']) ?>" target="_blank" class="btn btn-success btn-sm btn-block">✔ Cetak Kwitansi</a>
                             <?php else: ?>
                                 <button class="btn btn-secondary btn-sm" disabled>Menunggu Verifikasi</button>
                             <?php endif; ?>

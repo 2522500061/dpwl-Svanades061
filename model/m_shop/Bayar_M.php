@@ -9,7 +9,6 @@ class Bayar_M extends Model
         return "BY" . str_pad($nomor, 5, "0", STR_PAD_LEFT);
     }
 
-    // ===== INI YANG DIBENERIN - BIAR 1 KODE SEWA CUMA 1 BARIS, KAYAK DOSEN =====
     public function databyr($email)
     {
         $sql = "SELECT sewa.*, mobil.nm_mobil, pilih.hrg_sewa AS total_sewa, pilih.n_hari, pilih.no_plat,
@@ -23,8 +22,6 @@ class Bayar_M extends Model
         $hasil = $this->db->query($sql);
         $rows = $hasil->fetch_all(MYSQLI_ASSOC);
 
-        // INI YANG DITAMBAH - KELOMPOKIN PER KODE SEWA
-        // Biar kalau 1 sewa ada 2 mobil, tetap jadi 1 baris aja, mobilnya ditumpuk
         $data = [];
         foreach ($rows as $row) {
             $kode = $row['kode_sewa'];
@@ -37,7 +34,6 @@ class Bayar_M extends Model
         }
         return array_values($data);
     }
-    // ===== SAMPAI SINI =====
 
     public function dataPembayaran($email)
     {
@@ -62,17 +58,12 @@ class Bayar_M extends Model
         return $this->databyr($email);
     }
 
-    // ===== INI YANG DIBENERIN TOTAL - DISESUAIIN SAMA TABEL bayar YANG ASLI =====
     public function SimpanPembayaran($data, $nama = null, $wa = null, $alamat = null, $metode = null)
     {
-        // Kalau dipanggil dari prosesBayar() yang kirim 5 parameter
         if (is_string($data)) {
             return $this->buat_kode_bayar();
         }
 
-        // Kalau dipanggil dari simpan_bayar() / simpanLunas() yang kirim array
-        // NAMA KOLOM UDAH DISAMAIN SAMA PHPMYADMIN:
-        // tgl_byr -> tgl_wkt_byr, flt_byr -> ft_byr, status_byr -> sttus_byr, ktg_byr -> mtode_byr
         $sql = "INSERT INTO bayar (kode_bayar, tgl_wkt_byr, ft_byr, mtode_byr, jns_byr, nominal, sttus_byr, tgl_wkt_ver, kode_sewa)
                 VALUES ('".$data['kode_bayar']."', '".$data['tgl_wkt_byr']."', '".$data['ft_byr']."', '".$data['mtode_byr']."', '".$data['jns_byr']."', '".$data['nominal']."', '".$data['sttus_byr']."', NULL, '".$data['kode_sewa']."')";
         $hasil = $this->db->query($sql);
@@ -80,9 +71,6 @@ class Bayar_M extends Model
             return false;
         }
 
-        // INI YANG BARU - HABIS SIMPAN, STATUS SEWA LANGSUNG DIUBAH
-        // Kalau jns_byr = DP, status sewa jadi DP
-        // Kalau jns_byr = Pelunasan, status sewa jadi Lunas
         if ($data['jns_byr'] == 'DP') {
             $this->UpdateStatusSewa($data['kode_sewa'], 'DP');
         } else if ($data['jns_byr'] == 'Pelunasan') {
@@ -102,30 +90,91 @@ class Bayar_M extends Model
         $sql = "UPDATE sewa SET status_sewa = '$status' WHERE kode_sewa = '$kode_sewa'";
         return $this->db->query($sql);
     }
-    // ===== SAMPAI SINI =====
 
-    // ===== INI YANG DIBENERIN - BIAR STATUSNYA Lunas, KAYAK DOSEN, BUKAN Terverifikasi =====
     public function ver_bayar($kode_bayar)
     {
-        // Ambil dulu data bayarnya, biar tau ini DP atau Pelunasan
         $cek = $this->db->query("SELECT * FROM bayar WHERE kode_bayar = '$kode_bayar'")->fetch_assoc();
         if (!$cek) return false;
 
-        // YANG DIGANTI CUMA INI KAK - DARI Terverifikasi JADI Lunas
-        $sql = "UPDATE bayar SET sttus_byr = 'Lunas', tgl_wkt_ver = NOW() WHERE kode_bayar = ?";
+        $tgl_ver = date('Y-m-d H:i:s');
+        $sql = "UPDATE bayar SET sttus_byr = 'Lunas', tgl_wkt_ver = ? WHERE kode_bayar = ?";
         $stmt = $this->db->prepare($sql);
-        $stmt->bind_param("s", $kode_bayar);
+        $stmt->bind_param("ss", $tgl_ver, $kode_bayar);
         $hasil = $stmt->execute();
         $stmt->close();
 
-        // Kalau yang diverifikasi itu Pelunasan, status sewa jadi Lunas
-        // Kalau DP, status sewa tetap DP
         if ($cek['jns_byr'] == 'Pelunasan') {
             $this->UpdateStatusSewa($cek['kode_sewa'], 'Lunas');
         }
 
         return $hasil;
     }
-    // ===== SAMPAI SINI =====
+
+    // ===== INI YANG BARU - BUAT KWITANSI, UDAH BISA TRANSMISI, NGGAK ERROR LAGI =====
+    // FUNGSI BANTU - CARI KOLOM TRANSMISI APAPUN NAMANYA, BIAR NGGAK PERLU NEBAK
+    private function ambilTransmisi($row)
+    {
+        // Cek semua nama kolom transmisi yang mungkin ada di tabel mobil kakak
+        foreach (['jns_transmisi', 'transmisi', 'jenis_transmisi', 'tipe_transmisi', 'transmisi_mobil', 'jns_transmisi061', 'transmisi061'] as $kolom) {
+            if (!empty($row[$kolom])) return $row[$kolom];
+        }
+        return '-';
+    }
+
+    public function dataKwitansi($kode_bayar)
+    {
+        // PAKAI mobil.* BIAR APAPUN NAMA KOLOM TRANSMISINYA, TETEP KEAMBIL, NGGAK ERROR
+        $sql = "SELECT bayar.*, sewa.*, penyewa.nm_lngkp061 AS nama_penyewa, penyewa.no_hp061 AS no_hp,
+                mobil.*, pilih.no_plat
+                FROM bayar, sewa, penyewa, pilih, mobil
+                WHERE bayar.kode_sewa = sewa.kode_sewa
+                AND penyewa.user_plg061 = sewa.user_plg
+                AND sewa.kode_sewa = pilih.kode_sewa
+                AND pilih.no_plat = mobil.no_plat
+                AND bayar.kode_bayar = '$kode_bayar'
+                LIMIT 1";
+        $hasil = $this->db->query($sql);
+        if (!$hasil) return null;
+        $row = $hasil->fetch_assoc();
+        if ($row) $row['jns_transmisi'] = $this->ambilTransmisi($row);
+        return $row;
+    }
+
+    public function dataKwitansiBySewa($kode_sewa)
+    {
+        $sql = "SELECT bayar.*, sewa.*, penyewa.nm_lngkp061 AS nama_penyewa, penyewa.no_hp061 AS no_hp,
+                mobil.*, pilih.no_plat
+                FROM bayar, sewa, penyewa, pilih, mobil
+                WHERE bayar.kode_sewa = sewa.kode_sewa
+                AND penyewa.user_plg061 = sewa.user_plg
+                AND sewa.kode_sewa = pilih.kode_sewa
+                AND pilih.no_plat = mobil.no_plat
+                AND bayar.kode_sewa = '$kode_sewa'
+                ORDER BY bayar.kode_bayar DESC
+                LIMIT 1";
+        $hasil = $this->db->query($sql);
+        if (!$hasil) return null;
+        $row = $hasil->fetch_assoc();
+        if ($row) $row['jns_transmisi'] = $this->ambilTransmisi($row);
+        return $row;
+    }
+
+    public function listMobilKwitansi($kode_sewa)
+    {
+        // SAMA, PAKAI mobil.* BIAR NGGAK ERROR LAGI
+        $sql = "SELECT pilih.no_plat, mobil.*
+                FROM pilih, mobil
+                WHERE pilih.no_plat = mobil.no_plat
+                AND pilih.kode_sewa = '$kode_sewa'";
+        $hasil = $this->db->query($sql);
+        if (!$hasil) return [];
+        $rows = $hasil->fetch_all(MYSQLI_ASSOC);
+        // Isi jns_transmisi nya otomatis dari kolom manapun yang ketemu
+        foreach ($rows as &$r) {
+            $r['jns_transmisi'] = $this->ambilTransmisi($r);
+        }
+        return $rows;
+    }
+    // ===== SAMPAI SINI BUAT KWITANSI =====
 }
 ?>

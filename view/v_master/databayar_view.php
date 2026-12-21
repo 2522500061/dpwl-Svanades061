@@ -53,7 +53,9 @@ $dataBayar = $dataBayar ?? $dtbayar ?? $dtBayar ?? $data_bayar ?? $bayar ?? [];
                 <?php if (($b['sttus_byr'] ?? '') == 'Menunggu Verifikasi') : ?>
                   <a href="<?= base_url('c_shop/Bayar_C/verifikasi_bayar/' . $b['kode_bayar']) ?>" class="btn btn-success btn-xs" onclick="return confirm('Verifikasi pembayaran ini?')">Verifikasi Bayar Selesai</a>
                 <?php else : ?>
-                  <button class="btn btn-default btn-xs" disabled>Verifikasi Bayar Selesai</button>
+                  <button class="btn btn-default btn-xs" disabled>Verifikasi Bayar Selesai</button><br>
+                  <!-- INI YANG BARU KAK - TOMBOL HIJAU CETAK KWITANSI KAYAK DOSEN -->
+                  <a href="<?= base_url('c_shop/Bayar_C/cetak_kwitansi/' . $b['kode_bayar']) ?>" target="_blank" class="btn btn-success btn-xs" style="margin-top:5px;">✔ Cetak Kwitansi</a>
                 <?php endif; ?>
                 <!-- LIHAT BUKTI UDAH DIHAPUS, KARENA DOSEN NGGAK ADA -->
               </td>

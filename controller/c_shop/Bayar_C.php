@@ -79,7 +79,7 @@ class Bayar_C extends Controller
         $dt['kode']   = $kode;
         $dt['metode'] = $metode;
         $dt['nama']   = $nama;
-        $dt['dtkeranjang'] = []; // Biar headershop nggak error
+        $dt['dtkeranjang'] = [];
 
         $this->load->view('layoutshop/headershop', $dt);
         $this->load->view('layoutshop/menushop', $dt);
@@ -112,7 +112,6 @@ class Bayar_C extends Controller
         $this->load->view('layoutshop/footershop', $dt);
     }
 
-    // ===== INI YANG DIBENERIN TOTAL - BIAR FILE PNG NGGAK DITOLAK LAGI =====
     public function simpan_bayar()
     {
         $user = $this->session->userdata('EmailPlg');
@@ -124,8 +123,6 @@ class Bayar_C extends Controller
         $kode_sewa = $_POST['kode_sewa'];
         $sewa = $this->load->model('m_shop/Bayar_M');
 
-        // INI YANG DIBENERIN: cari file dari semua nama yang mungkin di form
-        // Soalnya di form bisa namanya flt_byr, ft_byr, bukti, atau bukti_transfer
         $file = null;
         foreach (['flt_byr', 'ft_byr', 'bukti', 'bukti_transfer', 'file_bukti', 'bukti_bayar'] as $nama_input) {
             if (isset($_FILES[$nama_input]) && !empty($_FILES[$nama_input]['name'])) {
@@ -169,8 +166,6 @@ class Bayar_C extends Controller
         }
 
         $nominal = str_replace(['Rp.', 'Rp', ' ', ',', '.'], '', $_POST['nominal']);
-        // INI YANG DIBENERIN: nama kolom disamain sama tabel bayar di phpMyAdmin
-        // tgl_byr -> tgl_wkt_byr, flt_byr -> ft_byr, status_byr -> sttus_byr, ktg_byr dihapus, ditambah mtode_byr
         $data = [
             'kode_bayar'  => $sewa->buat_kode_bayar(),
             'tgl_wkt_byr' => date('Y-m-d H:i:s'),
@@ -190,12 +185,9 @@ class Bayar_C extends Controller
             echo "<script>alert('Gagal menyimpan pembayaran'); window.history.back();</script>";
         }
     }
-    // ===== SAMPAI SINI =====
 
-    // DIBENERIN, DITAMBAHIN $kode_sewa
     public function pelunasan($kode_sewa = null)
     {
-        // Cek login pelanggan
         $email = $this->session->userdata('EmailPlg');
         if (!$email) {
             echo "<script>
@@ -229,7 +221,6 @@ class Bayar_C extends Controller
         $dt['kode_sewa']   = $kode_sewa;
         $dt['dp']          = $total * (30 / 100);
         $dt['sisa']        = $total - $dt['dp'];
-        // INI YANG DIBENERIN, DARI datakeranjang JADI dtkeranjang
         $dt['dtkeranjang'] = $sewa_m->DataKeranjang($email);
 
         $this->load->view('layoutshop/headershop', $dt);
@@ -238,7 +229,6 @@ class Bayar_C extends Controller
         $this->load->view('layoutshop/footershop', $dt);
     }
 
-    // ===== INI JUGA DIBENERIN - SAMA KAYAK simpan_bayar =====
     public function simpanLunas($kode_sewa = null)
     {
         $user = $this->session->userdata('EmailPlg');
@@ -315,27 +305,42 @@ class Bayar_C extends Controller
         }
     }
 
-    // ===== INI YANG BARU, SESUAI SLIDE - ADMIN VERIFIKASI PELUNASAN =====
+    // ===== INI YANG DIBENERIN - YANG TADI ERROR LINE 333 =====
     public function verifikasi_bayar($kode_bayar)
     {
-        $sewa = $this->load->model('m_shop/Bayar_M');
-        // INI YANG DIBENERIN, DARI verifikasi_bayar JADI ver_bayar
-        // Soalnya di Bayar_M.php namanya ver_bayar, sesuai slide terakhir
-        $hasil = $sewa->ver_bayar($kode_bayar);
-
+        $bayar_m = $this->load->model('m_shop/Bayar_M');
+        $hasil = $bayar_m->ver_bayar($kode_bayar);
         if ($hasil) {
             echo "<script>
                 alert('Status transaksi berhasil diperbarui!');
-                window.location.href = '" . base_url('c_shop/Sewa_C/data_bayar') . "';
+                window.location.href = '" . base_url("Sewa_C/data_bayar") . "';
             </script>";
         } else {
             echo "<script>
                 alert('Gagal memperbarui status transaksi!');
-                window.location.href = '" . base_url('c_shop/Sewa_C/data_bayar') . "';
+                window.location.href = '" . base_url("Sewa_C/data_bayar") . "';
             </script>";
+            exit;
         }
-        exit;
     }
-    // ===== SAMPAI SINI =====
+
+    // ===== INI YANG BARU - CETAK KWITANSI KAYAK DOSEN, UDAH BISA 2 MOBIL =====
+    public function cetak_kwitansi($kode_bayar)
+    {
+        $bayar_m = $this->load->model('m_shop/Bayar_M');
+        $dt['b'] = $bayar_m->dataKwitansi($kode_bayar);
+        // INI YANG BARU KAK - AMBIL SEMUA MOBILNYA, BIAR TABELNYA 2 BARIS KAYAK DOSEN
+        $dt['list_mobil'] = $bayar_m->listMobilKwitansi($dt['b']['kode_sewa']);
+        $this->load->view('v_master/kwitansi_view', $dt);
+    }
+
+    public function cetak_kwitansi_sewa($kode_sewa)
+    {
+        $bayar_m = $this->load->model('m_shop/Bayar_M');
+        $dt['b'] = $bayar_m->dataKwitansiBySewa($kode_sewa);
+        $dt['list_mobil'] = $bayar_m->listMobilKwitansi($kode_sewa);
+        $this->load->view('v_master/kwitansi_view', $dt);
+    }
+    // ===== SAMPAI SINI YANG DIBENERIN =====
 }
 ?>

@@ -76,12 +76,14 @@
               </a>
             </li>
             <!-- ===== SAMPAI SINI ===== -->
+            <!-- INI YANG DIBENERIN KAK - DARI href="#" JADI KE Kembali_C/index KAYAK DOSEN -->
             <li class="nav-item">
-              <a href="#" class="nav-link">
+              <a href="<?= base_url('c_master/Kembali_C/index') ?>" class="nav-link">
                 <i class="far fa-circle nav-icon"></i>
                 <p>Data Kembali</p>
               </a>
             </li>
+            <!-- SAMPAI SINI YANG DIBENERIN -->
             <li class="nav-item">
               <a href="#" class="nav-link">
                 <i class="far fa-circle nav-icon"></i>
